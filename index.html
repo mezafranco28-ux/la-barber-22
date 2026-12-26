@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Barber .22 | Reservar Turno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at top center, rgba(147, 51, 234, 0.22), transparent 45%),
+        #09090d;
+      color: #f4f4f8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+    .app { width: 100%; max-width: 440px; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 24px 18px 20px;
+      margin-bottom: 18px;
+      background: rgba(21, 21, 31, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      border-radius: 22px;
+      backdrop-filter: blur(10px);
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #581c87);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.5px;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+    }
+    .hero h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.3px; }
+    .hero h1 span { color: #c084fc; }
+    .hero .tagline { font-size: 0.86rem; color: #a1a1b5; margin-top: 4px; font-style: italic; }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d4d4e3;
+    }
+    .pill.accent {
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    /* SECCIONES / CARDS */
+    .card {
+      background: #13131c;
+      border: 1px solid #242436;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      color: #d8b4fe;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-title { font-size: 0.92rem; font-weight: 700; color: #f4f4f8; }
+
+    /* SERVICIOS COMO TARJETAS */
+    .servicios-list { display: flex; flex-direction: column; gap: 9px; }
+    .servicio-card {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid #28283b;
+      background: #0d0d14;
+      color: #f4f4f8;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.16s ease;
+    }
+    .servicio-card:hover { border-color: #7e22ce; background: #12101d; }
+    .servicio-card.activo {
+      border-color: #a855f7;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(88, 28, 135, 0.12));
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35);
+    }
+    .serv-nombre { font-size: 0.95rem; font-weight: 700; display: block; }
+    .serv-meta { font-size: 0.78rem; color: #9c9cb3; margin-top: 2px; display: block; }
+    .serv-precio { text-align: right; }
+    .serv-precio strong { font-size: 1rem; color: #e9d5ff; display: block; }
+    .serv-precio span { font-size: 0.72rem; color: #9c9cb3; }
+
+    /* INPUTS */
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a1a1b5;
+      margin-bottom: 5px;
+    }
+    input[type="date"], input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid #2a2a3e;
+      background: #0c0c12;
+      color: #f4f4f8;
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
+
+    /* GRILLA HORARIOS */
+    .horarios-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .hora-btn {
+      padding: 11px 6px;
+      border-radius: 10px;
+      border: 1px solid #2a2a3e;
+      background: #0c0c12;
+      color: #e4e4ef;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .hora-btn:hover { border-color: #a855f7; color: #fff; }
+    .hora-btn.activo {
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35);
+    }
+    .msg-vacio {
+      grid-column: 1 / -1;
+      font-size: 0.84rem;
+      color: #8f8fa6;
+      text-align: center;
+      padding: 14px 8px;
+      border: 1px dashed #2a2a3e;
+      border-radius: 10px;
+    }
+
+    /* RESUMEN Y POLÍTICA */
+    .resumen-box {
+      display: none;
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e4d4f7;
+    }
+    .politica-box {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #e4d4f7;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #d4d4e3;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: #9333ea; cursor: pointer; }
+
+    /* BOTÓN PRINCIPAL */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(90deg, #9333ea, #7e22ce);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.3);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* CONFIRMACIÓN */
+    .resultado {
+      display: none;
+      background: #141221;
+      border: 1px solid #9333ea;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-top: 14px;
+    }
+    .check-circle {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .resultado h3 { color: #f3e8ff; font-size: 1.15rem; margin-bottom: 6px; }
+    .resultado p { font-size: 0.88rem; color: #c4c4d8; margin-bottom: 10px; line-height: 1.45; }
+    .btn-wsp {
+      display: inline-block;
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.94rem;
+      margin-top: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.76rem;
+      color: #6b6b84;
+    }
+    footer a { color: #a855f7; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="avatar">LB</div>
+      <h1>La Barber <span>.22</span></h1>
+      <p class="tagline">"Más que un corte, una experiencia"</p>
+      <div class="meta-pills">
+        <span class="pill">Dante Alighieri 810 · V. Domínico</span>
+        <span class="pill accent">Únicamente con turno</span>
+      </div>
+    </header>
+
+    <form id="form-turno">
+      <!-- PASO 1 -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <span class="step-title">Elegí tu servicio</span>
+        </div>
+        <div id="servicios-list" class="servicios-list">
+          <div class="msg-vacio">Cargando servicios...</div>
+        </div>
+      </section>
+
+      <!-- PASO 2 -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <span class="step-title">Día y horario</span>
+        </div>
+        <label class="field-label" for="fecha">Fecha</label>
+        <input type="date" id="fecha" required />
+
+        <label class="field-label">Horarios disponibles</label>
+        <div id="horarios-grid" class="horarios-grid">
+          <div class="msg-vacio">Primero elegí una fecha</div>
+        </div>
+      </section>
+
+      <!-- PASO 3 -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <span class="step-title">Tus datos</span>
+        </div>
+        <label class="field-label" for="nombre">Nombre y apellido</label>
+        <input type="text" id="nombre" placeholder="Ej: Juan Pérez" required />
+
+        <label class="field-label" for="telefono">WhatsApp</label>
+        <input type="tel" id="telefono" placeholder="Ej: 1122334455" required />
+
+        <div id="resumen-box" class="resumen-box"></div>
+
+        <div class="politica-box">
+          <strong>Importante:</strong> Se abona en el local. En caso de no asistir al turno, se cobra el <strong>total del corte</strong>.
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="acepta-politica" required />
+          Entiendo la política de inasistencia.
+        </label>
+
+        <button type="submit" class="btn-primary">Reservar turno</button>
+      </section>
+    </form>
+
+    <div id="resultado" class="resultado"></div>
+
+    <footer>
+      <p><a href="admin.html">Acceso administrador</a></p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://zkqgmxxfvejvfdcquzku.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_gLboft3miz0mmf4EVI_RcA_yZENXLu4';
+    const WHATSAPP_PRUEBA = '5491132858739';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let servicioSeleccionado = null;
+    let horaSeleccionada = null;
+
+    // Bloquear fechas pasadas en el input date
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('fecha').min = hoy;
+
+    function actualizarResumen() {
+      const box = document.getElementById('resumen-box');
+      const fecha = document.getElementById('fecha').value;
+      if (servicioSeleccionado && fecha && horaSeleccionada) {
+        box.style.display = 'block';
+        box.innerHTML = `
+          <strong>Resumen:</strong> ${servicioSeleccionado.nombre}<br />
+          ${fecha} a las <strong>${horaSeleccionada} hs</strong> · Total: <strong>$${servicioSeleccionado.precio.toLocaleString('es-AR')}</strong> (se abona en el local)
+        `;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    async function cargarServicios() {
+      const { data, error } = await db.from('servicios').select('*').order('id');
+      const cont = document.getElementById('servicios-list');
+      if (error || !data) {
+        cont.innerHTML = '<div class="msg-vacio">Error al cargar servicios</div>';
+        return;
+      }
+      cont.innerHTML = '';
+      data.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'servicio-card';
+        btn.innerHTML = `
+          <div>
+            <span class="serv-nombre">${s.nombre}</span>
+            <span class="serv-meta">${s.duracion_min} min</span>
+          </div>
+          <div class="serv-precio">
+            <strong>$${s.precio.toLocaleString('es-AR')}</strong>
+            <span>Pago en el local</span>
+          </div>
+        `;
+        btn.onclick = () => {
+          document.querySelectorAll('.servicio-card').forEach(c => c.classList.remove('activo'));
+          btn.classList.add('activo');
+          servicioSeleccionado = s;
+          actualizarResumen();
+        };
+        cont.appendChild(btn);
+      });
+    }
+
+    async function cargarHorariosDisponibles() {
+      const fecha = document.getElementById('fecha').value;
+      const grid = document.getElementById('horarios-grid');
+      horaSeleccionada = null;
+      actualizarResumen();
+
+      if (!fecha) return;
+      grid.innerHTML = '<div class="msg-vacio">Buscando horarios...</div>';
+
+      const [{ data: disp }, { data: ocupados }] = await Promise.all([
+        db.from('horarios_fecha').select('hora').eq('fecha', fecha).order('hora', { ascending: true }),
+        db.from('turnos').select('hora_inicio').eq('fecha', fecha).neq('estado', 'cancelado')
+      ]);
+
+      const horasOcupadas = new Set((ocupados || []).map(t => t.hora_inicio.slice(0, 5)));
+      const libres = (disp || [])
+        .map(h => h.hora.slice(0, 5))
+        .filter(h => !horasOcupadas.has(h));
+
+      grid.innerHTML = '';
+      if (!libres.length) {
+        grid.innerHTML = '<div class="msg-vacio">Sin horarios disponibles para este día</div>';
+        return;
+      }
+
+      libres.forEach(horaTexto => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hora-btn';
+        btn.textContent = horaTexto;
+        btn.onclick = () => {
+          document.querySelectorAll('.hora-btn').forEach(b => b.classList.remove('activo'));
+          btn.classList.add('activo');
+          horaSeleccionada = horaTexto;
+          actualizarResumen();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    async function guardarTurno(e) {
+      e.preventDefault();
+      const fecha = document.getElementById('fecha').value;
+      const nombre = document.getElementById('nombre').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const resultado = document.getElementById('resultado');
+
+      if (!servicioSeleccionado || !fecha || !horaSeleccionada) {
+        alert('Completá servicio, fecha y horario antes de reservar.');
+        return;
+      }
+      if (!document.getElementById('acepta-politica').checked) {
+        alert('Confirmá que entendés la política de inasistencia.');
+        return;
+      }
+
+      const { error } = await db.from('turnos').insert([
+        {
+          servicio_id: servicioSeleccionado.id,
+          cliente_nombre: nombre,
+          cliente_tel: telefono,
+          fecha: fecha,
+          hora_inicio: horaSeleccionada,
+          estado: 'pendiente'
+        }
+      ]);
+
+      if (error) {
+        alert('Error al guardar el turno: ' + error.message);
+        return;
+      }
+
+      const mensaje = `Hola! Quiero confirmar mi turno el ${fecha} a las ${horaSeleccionada} hs para ${servicioSeleccionado.nombre} ($${servicioSeleccionado.precio.toLocaleString('es-AR')}). Soy ${nombre}.`;
+      const linkWsp = `https://wa.me/${WHATSAPP_PRUEBA}?text=${encodeURIComponent(mensaje)}`;
+
+      resultado.style.display = 'block';
+      resultado.innerHTML = `
+        <div class="check-circle">✓</div>
+        <h3>¡Turno registrado!</h3>
+        <p>${fecha} a las <strong>${horaSeleccionada} hs</strong> · ${servicioSeleccionado.nombre}</p>
+        <p>Total a abonar en el local: <strong>$${servicioSeleccionado.precio.toLocaleString('es-AR')}</strong></p>
+        <a href="${linkWsp}" target="_blank" class="btn-wsp">Enviar confirmación por WhatsApp</a>
+      `;
+
+      resultado.scrollIntoView({ behavior: 'smooth' });
+      cargarHorariosDisponibles();
+    }
+
+    document.getElementById('fecha').addEventListener('change', cargarHorariosDisponibles);
+    document.getElementById('form-turno').addEventListener('submit', guardarTurno);
+    cargarServicios();
+  </script>
+</body>
+</html>
+

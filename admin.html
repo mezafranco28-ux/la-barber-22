@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | La Barber .22</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      :root {
+        --bg: #09090d;
+        --card: #13131c;
+        --card-2: #0d0d14;
+        --border: #242436;
+        --text: #f4f4f8;
+        --muted: #9c9cb3;
+        --accent: #9333ea;
+        --accent-soft: rgba(168, 85, 247, 0.16);
+        --accent-border: rgba(168, 85, 247, 0.45);
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --danger: #ef4444;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      body {
+        background:
+          radial-gradient(
+            circle at top center,
+            rgba(147, 51, 234, 0.18),
+            transparent 40%
+          ),
+          var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 16px 12px 40px;
+      }
+      .app {
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* LOGIN */
+      .login-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px 18px;
+        margin-top: 32px;
+      }
+      .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a855f7, #581c87);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+      }
+
+      /* TOPBAR */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 0 2px;
+      }
+      .brand h2 {
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+      .brand h2 span {
+        color: #c084fc;
+      }
+      .brand .muted {
+        font-size: 0.76rem;
+      }
+      .top-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .card h3 {
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 16px 0;
+      }
+
+      /* FORM ELEMENTS */
+      label.lbl {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type="email"],
+      input[type="password"],
+      input[type="date"],
+      input[type="time"] {
+        width: 100%;
+        padding: 12px;
+        border-radius: 11px;
+        border: 1px solid #2a2a3e;
+        background: var(--card-2);
+        color: var(--text);
+        font-size: 16px;
+        outline: none;
+      }
+      input:focus {
+        border-color: #a855f7;
+      }
+      input[type="date"]::-webkit-calendar-picker-indicator,
+      input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.8);
+        cursor: pointer;
+      }
+
+      /* BUTTONS */
+      button,
+      a.btn-link {
+        border: none;
+        border-radius: 11px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        padding: 11px 14px;
+        transition: filter 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+      }
+      button:hover,
+      a.btn-link:hover {
+        filter: brightness(1.08);
+      }
+      .btn-primary {
+        background: linear-gradient(90deg, #9333ea, #7e22ce);
+        color: #fff;
+      }
+      .btn-sec {
+        background: var(--card-2);
+        color: var(--text);
+        border: 1px solid #2e2e44;
+      }
+      .btn-sm {
+        padding: 7px 11px;
+        font-size: 0.78rem;
+        border-radius: 9px;
+      }
+      .btn-full {
+        width: 100%;
+      }
+      .btn-ok {
+        background: rgba(34, 197, 94, 0.16);
+        color: #4ade80;
+        border: 1px solid rgba(34, 197, 94, 0.4);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+      .btn-warn {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .btn-wsp {
+        background: #22c55e;
+        color: #052e16;
+        font-weight: 700;
+      }
+
+      /* NAV TABS */
+      .main-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+      .main-tab {
+        background: transparent;
+        color: var(--muted);
+        padding: 11px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      .main-tab.active {
+        background: linear-gradient(90deg, #9333ea, #7e22ce);
+        color: #fff;
+      }
+
+      .sub-tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .sub-tab {
+        flex: 1;
+        background: var(--card-2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        padding: 9px;
+        font-size: 0.82rem;
+        border-radius: 10px;
+      }
+      .sub-tab.active {
+        background: var(--accent-soft);
+        color: #e9d5ff;
+        border-color: var(--accent-border);
+      }
+
+      /* TURNO CARD */
+      .turno {
+        background: var(--card-2);
+        border: 1px solid #28283b;
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 10px;
+      }
+      .turno-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .turno-when {
+        font-size: 0.96rem;
+        font-weight: 700;
+      }
+      .badge {
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      .b-pendiente {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fbbf24;
+      }
+      .b-confirmado {
+        background: rgba(34, 197, 94, 0.16);
+        color: #4ade80;
+      }
+      .b-cancelado {
+        background: rgba(239, 68, 68, 0.16);
+        color: #f87171;
+      }
+      .b-no_asistio {
+        background: rgba(168, 85, 247, 0.2);
+        color: #d8b4fe;
+      }
+      .turno-cliente {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .turno-nombre {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .turno-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .turno-actions button {
+        padding: 9px 4px;
+        font-size: 0.78rem;
+      }
+
+      /* DATE NAV */
+      .date-nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .date-nav button {
+        padding: 11px 14px;
+        flex-shrink: 0;
+      }
+      .date-nav input {
+        flex: 1;
+      }
+      .add-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        margin-top: 12px;
+      }
+      .add-row > div {
+        flex: 1;
+      }
+      .add-row button {
+        flex-shrink: 0;
+        height: 45px;
+        padding: 0 18px;
+      }
+
+      /* CHIPS */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0 6px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: #f3e8ff;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .chip button {
+        background: transparent;
+        color: #f87171;
+        padding: 0 2px;
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+
+      .msg {
+        font-size: 0.82rem;
+        margin-top: 8px;
+        color: #c4b5fd;
+        min-height: 18px;
+      }
+      .empty {
+        text-align: center;
+        padding: 20px 10px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        border: 1px dashed #2a2a3e;
+        border-radius: 12px;
+      }
+      .link-volver {
+        color: #c084fc;
+        font-size: 0.82rem;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 14px;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- LOGIN -->
+      <div id="loginBox" class="login-card">
+        <div class="avatar">LB</div>
+        <h2 style="font-size: 1.35rem; margin-bottom: 4px">
+          Panel Admin · La Barber .22
+        </h2>
+        <p class="muted">Ingresá con tu cuenta para ver turnos y horarios.</p>
+        <div class="stack">
+          <div>
+            <label class="lbl" for="email">Email</label>
+            <input id="email" type="email" placeholder="tu@email.com" />
+          </div>
+          <div>
+            <label class="lbl" for="password">Contraseña</label>
+            <input id="password" type="password" placeholder="••••••••" />
+          </div>
+          <button
+            id="btnLogin"
+            class="btn-primary btn-full"
+            style="margin-top: 4px"
+          >
+            Ingresar
+          </button>
+        </div>
+        <div id="loginMsg" class="msg"></div>
+        <a href="index.html" class="link-volver"
+          >← Volver a la página de turnos</a
+        >
+      </div>
+
+      <!-- PANEL -->
+      <div id="panel" class="hidden">
+        <div class="topbar">
+          <div class="brand">
+            <h2>La Barber <span>.22</span></h2>
+            <div class="muted" id="adminEmail"></div>
+          </div>
+          <div class="top-actions">
+            <a href="index.html" class="btn-link btn-sec btn-sm">Ver web</a>
+            <button id="btnLogout" class="btn-sec btn-sm">Salir</button>
+          </div>
+        </div>
+
+        <!-- SOLAPAS PRINCIPALES -->
+        <div class="main-tabs">
+          <button class="main-tab active" id="navTurnos">Turnos</button>
+          <button class="main-tab" id="navHorarios">Horarios</button>
+        </div>
+
+        <!-- VISTA: TURNOS -->
+        <section id="vistaTurnos" class="card">
+          <div class="sub-tabs">
+            <button class="sub-tab active" id="tabProximos">Próximos</button>
+            <button class="sub-tab" id="tabHistorico">Histórico</button>
+          </div>
+          <div id="listaTurnos"></div>
+        </section>
+
+        <!-- VISTA: HORARIOS -->
+        <section id="vistaHorarios" class="hidden">
+          <div class="card">
+            <h3>Horarios del día</h3>
+            <p class="muted">
+              Elegí una fecha para agregar o quitar los turnos que vas a
+              ofrecer.
+            </p>
+
+            <div class="date-nav">
+              <button id="btnDiaAnt" class="btn-sec" title="Día anterior">
+                ‹
+              </button>
+              <input type="date" id="fechaHorarios" />
+              <button id="btnDiaSig" class="btn-sec" title="Día siguiente">
+                ›
+              </button>
+            </div>
+
+            <div class="add-row">
+              <div>
+                <label class="lbl" for="nuevaHora">Nueva hora</label>
+                <input type="time" id="nuevaHora" />
+              </div>
+              <button id="btnAgregarHora" class="btn-primary">+ Agregar</button>
+            </div>
+
+            <div id="listaHoras" class="chips"></div>
+            <div id="horasMsg" class="msg"></div>
+
+            <hr class="divider" />
+            <button id="btnCopiarLibres" class="btn-sec btn-full">
+              Copiar turnos libres para compartir
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>Clonar este día a otra fecha</h3>
+            <p class="muted">
+              Copia los horarios de <strong id="lblFechaOrigen"></strong> al día
+              que elijas.
+            </p>
+            <div class="add-row">
+              <div>
+                <label class="lbl" for="fechaDestino">Copiar hacia</label>
+                <input type="date" id="fechaDestino" />
+              </div>
+              <button id="btnClonar" class="btn-sec">Clonar</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const SUPABASE_URL = "https://zkqgmxxfvejvfdcquzku.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_gLboft3miz0mmf4EVI_RcA_yZENXLu4";
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const $ = (id) => document.getElementById(id);
+
+      const hoyISO = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+
+      const formatearFecha = (iso) => {
+        if (!iso) return "";
+        const d = new Date(iso + "T00:00:00");
+        const hoy = hoyISO();
+        const ddmm = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+        if (iso === hoy) return `Hoy (${ddmm})`;
+        return `${DIAS[d.getDay()]} ${ddmm}`;
+      };
+
+      const moverFecha = (iso, dias) => {
+        const d = new Date(iso + "T00:00:00");
+        d.setDate(d.getDate() + dias);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+
+      const limpiarTel = (tel) => {
+        const nums = String(tel || "").replace(/\D/g, "");
+        if (!nums) return "";
+        if (nums.startsWith("549")) return nums;
+        if (nums.startsWith("54")) return "549" + nums.slice(2);
+        return "549" + nums.replace(/^0/, "");
+      };
+
+      let vistaTurnos = "proximos";
+      let horariosActuales = [];
+
+      // NAVEGACIÓN PRINCIPAL
+      function abrirSeccion(seccion) {
+        const esTurnos = seccion === "turnos";
+        $("vistaTurnos").classList.toggle("hidden", !esTurnos);
+        $("vistaHorarios").classList.toggle("hidden", esTurnos);
+        $("navTurnos").classList.toggle("active", esTurnos);
+        $("navHorarios").classList.toggle("active", !esTurnos);
+        if (esTurnos) cargarTurnos();
+        else cargarHorariosFecha();
+      }
+      $("navTurnos").onclick = () => abrirSeccion("turnos");
+      $("navHorarios").onclick = () => abrirSeccion("horarios");
+
+      // AUTH
+      async function chequearSesion() {
+        const {
+          data: { session },
+        } = await sb.auth.getSession();
+        if (session) {
+          $("loginBox").classList.add("hidden");
+          $("panel").classList.remove("hidden");
+          $("adminEmail").textContent = session.user.email;
+          if (!$("fechaHorarios").value) $("fechaHorarios").value = hoyISO();
+          cargarTurnos();
+          cargarHorariosFecha();
+        } else {
+          $("loginBox").classList.remove("hidden");
+          $("panel").classList.add("hidden");
+        }
+      }
+
+      $("btnLogin").onclick = async () => {
+        const { error } = await sb.auth.signInWithPassword({
+          email: $("email").value.trim(),
+          password: $("password").value,
+        });
+        if (error) $("loginMsg").textContent = "Error: " + error.message;
+        else {
+          $("loginMsg").textContent = "";
+          chequearSesion();
+        }
+      };
+
+      $("btnLogout").onclick = async () => {
+        await sb.auth.signOut();
+        chequearSesion();
+      };
+
+      // HORARIOS
+      async function cargarHorariosFecha() {
+        const fecha = $("fechaHorarios").value;
+        if (!fecha) return;
+        $("lblFechaOrigen").textContent = formatearFecha(fecha);
+
+        const { data, error } = await sb
+          .from("horarios_fecha")
+          .select("*")
+          .eq("fecha", fecha)
+          .order("hora", { ascending: true });
+
+        if (error) {
+          $("horasMsg").textContent =
+            "Error cargando horarios: " + error.message;
+          return;
+        }
+
+        horariosActuales = data || [];
+        const cont = $("listaHoras");
+        cont.innerHTML = "";
+        if (!horariosActuales.length) {
+          cont.innerHTML = `<div class="empty" style="width:100%;">No hay horarios cargados para ${formatearFecha(fecha)}.</div>`;
+          return;
+        }
+        horariosActuales.forEach((h) => {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.innerHTML = `${h.hora.slice(0, 5)} <button title="Quitar" onclick="borrarHora(${h.id})">×</button>`;
+          cont.appendChild(chip);
+        });
+      }
+
+      $("fechaHorarios").onchange = () => {
+        $("horasMsg").textContent = "";
+        cargarHorariosFecha();
+      };
+      $("btnDiaAnt").onclick = () => {
+        $("fechaHorarios").value = moverFecha(
+          $("fechaHorarios").value || hoyISO(),
+          -1,
+        );
+        cargarHorariosFecha();
+      };
+      $("btnDiaSig").onclick = () => {
+        $("fechaHorarios").value = moverFecha(
+          $("fechaHorarios").value || hoyISO(),
+          1,
+        );
+        cargarHorariosFecha();
+      };
+
+      $("btnAgregarHora").onclick = async () => {
+        const fecha = $("fechaHorarios").value;
+        const hora = $("nuevaHora").value;
+        if (!fecha || !hora)
+          return ($("horasMsg").textContent = "Elegí una hora primero.");
+        const { error } = await sb
+          .from("horarios_fecha")
+          .insert([{ fecha, hora }]);
+        if (error) {
+          $("horasMsg").textContent =
+            error.code === "23505"
+              ? "Ese horario ya está cargado."
+              : error.message;
+        } else {
+          $("horasMsg").textContent =
+            `Agregado ${hora} en ${formatearFecha(fecha)}.`;
+          $("nuevaHora").value = "";
+          cargarHorariosFecha();
+        }
+      };
+
+      window.borrarHora = async (id) => {
+        await sb.from("horarios_fecha").delete().eq("id", id);
+        cargarHorariosFecha();
+      };
+
+      $("btnClonar").onclick = async () => {
+        const destino = $("fechaDestino").value;
+        if (!destino)
+          return ($("horasMsg").textContent =
+            "Elegí la fecha destino para clonar.");
+        if (!horariosActuales.length)
+          return ($("horasMsg").textContent =
+            "Este día no tiene horarios para clonar.");
+        const filas = horariosActuales.map((h) => ({
+          fecha: destino,
+          hora: h.hora,
+        }));
+        const { error } = await sb
+          .from("horarios_fecha")
+          .upsert(filas, { onConflict: "fecha,hora", ignoreDuplicates: true });
+        if (error)
+          $("horasMsg").textContent = "Error al clonar: " + error.message;
+        else
+          $("horasMsg").textContent =
+            `Listo: se clonaron ${filas.length} horarios a ${formatearFecha(destino)}.`;
+      };
+
+      $("btnCopiarLibres").onclick = async () => {
+        const fecha = $("fechaHorarios").value;
+        if (!horariosActuales.length)
+          return ($("horasMsg").textContent =
+            "No hay horarios cargados para este día.");
+        const { data: ocupados } = await sb
+          .from("turnos")
+          .select("hora_inicio")
+          .eq("fecha", fecha)
+          .neq("estado", "cancelado");
+        const setOcup = new Set(
+          (ocupados || []).map((t) => t.hora_inicio.slice(0, 5)),
+        );
+        const libres = horariosActuales
+          .map((h) => h.hora.slice(0, 5))
+          .filter((h) => !setOcup.has(h));
+        const texto = libres.length
+          ? `Turnos disponibles para ${formatearFecha(fecha)}:\n${libres.map((h) => "• " + h + " hs").join("\n")}`
+          : `No quedan turnos libres para ${formatearFecha(fecha)}.`;
+        await navigator.clipboard.writeText(texto);
+        $("horasMsg").textContent = "Turnos libres copiados al portapapeles.";
+      };
+
+      // TURNOS
+      $("tabProximos").onclick = () => {
+        vistaTurnos = "proximos";
+        $("tabProximos").classList.add("active");
+        $("tabHistorico").classList.remove("active");
+        cargarTurnos();
+      };
+      $("tabHistorico").onclick = () => {
+        vistaTurnos = "historico";
+        $("tabHistorico").classList.add("active");
+        $("tabProximos").classList.remove("active");
+        cargarTurnos();
+      };
+
+      async function cargarTurnos() {
+        const hoy = hoyISO();
+        let query = sb.from("turnos").select("*, servicios(nombre, precio)");
+
+        if (vistaTurnos === "proximos") {
+          query = query
+            .gte("fecha", hoy)
+            .in("estado", ["pendiente", "confirmado"])
+            .order("fecha", { ascending: true })
+            .order("hora_inicio", { ascending: true });
+        } else {
+          query = query
+            .or(`fecha.lt.${hoy},estado.in.(cancelado,no_asistio)`)
+            .order("fecha", { ascending: false })
+            .order("hora_inicio", { ascending: false });
+        }
+
+        const { data, error } = await query;
+        const cont = $("listaTurnos");
+        cont.innerHTML = "";
+
+        if (error) {
+          cont.innerHTML = `<div class="empty">Error: ${error.message}</div>`;
+          return;
+        }
+        if (!data || !data.length) {
+          cont.innerHTML = `<div class="empty">No hay turnos en ${vistaTurnos}.</div>`;
+          return;
+        }
+
+        data.forEach((t) => {
+          const div = document.createElement("div");
+          div.className = "turno";
+          const serv = t.servicios?.nombre || "Servicio";
+          const estado = t.estado || "pendiente";
+          const telWsp = limpiarTel(t.cliente_tel);
+          const wspBtn = telWsp
+            ? `<a class="btn-link btn-wsp btn-sm" href="https://wa.me/${telWsp}" target="_blank">WhatsApp</a>`
+            : "";
+
+          const acciones =
+            vistaTurnos === "proximos"
+              ? `
+        <div class="turno-actions">
+          ${
+            estado !== "confirmado"
+              ? `<button class="btn-ok" onclick="cambiarEstado(${t.id}, 'confirmado')">Confirmar</button>`
+              : `<button class="btn-sec" onclick="cambiarEstado(${t.id}, 'pendiente')">A pendiente</button>`
+          }
+          <button class="btn-danger" onclick="cambiarEstado(${t.id}, 'cancelado')">Cancelar</button>
+          <button class="btn-warn" onclick="cambiarEstado(${t.id}, 'no_asistio')">No asistió</button>
+        </div>`
+              : t.fecha >= hoy
+              ? `
+        <div style="margin-top:4px;">
+          <button class="btn-sec btn-sm btn-full" onclick="cambiarEstado(${t.id}, 'pendiente')">Reactivar como pendiente</button>
+        </div>`
+              : "";
+
+          div.innerHTML = `
+      <div class="turno-head">
+        <span class="turno-when">${formatearFecha(t.fecha)} · ${t.hora_inicio.slice(0, 5)} hs</span>
+        <span class="badge b-${estado}">${estado.replace("_", " ")}</span>
+      </div>
+      <div class="turno-cliente">
+        <div>
+          <div class="turno-nombre">${t.cliente_nombre}</div>
+          <div class="muted">${serv}${t.cliente_tel ? " · " + t.cliente_tel : ""}</div>
+        </div>
+        ${wspBtn}
+      </div>
+      ${acciones}
+    `;
+          cont.appendChild(div);
+        });
+      }
+
+      window.cambiarEstado = async (id, estado) => {
+        const { error } = await sb
+          .from("turnos")
+          .update({ estado })
+          .eq("id", id);
+        if (error) {
+          alert("Error al cambiar estado: " + error.message);
+          return;
+        }
+        cargarTurnos();
+      };
+
+      chequearSesion();
+    </script>
+  </body>
+</html>
